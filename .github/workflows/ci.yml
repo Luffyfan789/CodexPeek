@@ -19,9 +19,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-26, macos-26-intel]
+        # Cover two supported SDK generations as well as both CPU architectures.
+        runner: [macos-15, macos-26-intel]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 25
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,7 +37,10 @@ jobs:
         run: swift run --skip-build CodexPeek --self-test
       - name: Check auth file replacements
         run: ./Scripts/check_auth_watcher.sh
-      - name: Build the macOS application
+      - name: Compile the optimized executable
+        run: swift build -c release --jobs 2
+      - name: Assemble and sign the macOS app
+        timeout-minutes: 10
         run: ./Scripts/build_app.sh
       - name: Check the production executable
         run: |
