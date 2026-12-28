@@ -1,0 +1,17 @@
+.build/
+.swiftpm/
+.local/
+DerivedData/
+dist/
+*.xcuserstate
+xcuserdata/
+.DS_Store
+.env
+.env.*
+*.log
+*.jsonl
+*.jsonl.zst
+auth.json
+*.pem
+*.p12
+*.mobileprovision

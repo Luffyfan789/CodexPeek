@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a reproducible problem using sample data.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please remove account details, sessions, balances, file paths, and tokens.
+        Use [private reporting](https://github.com/Luffyfan789/CodexPeek/security/advisories/new) for security issues.
+  - type: input
+    id: version
+    attributes:
+      label: Community version, macOS version and install method
+      placeholder: 1.0.0, macOS 15, release ZIP
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce this with sample data?
+      description: Include the affected provider and whether the demo shows the same issue.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened instead?
+    validations:
+      required: true

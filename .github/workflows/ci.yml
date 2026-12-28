@@ -1,0 +1,46 @@
+name: macOS checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test and build on ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the toolchain
+        run: |
+          uname -m
+          swift --version
+      - name: Run model, privacy, and scheduling tests
+        run: swift test --jobs 2
+      - name: Run offline integration tests
+        run: swift run --skip-build CodexPeek --self-test
+      - name: Check auth file replacements
+        run: ./Scripts/check_auth_watcher.sh
+      - name: Build the macOS application
+        run: ./Scripts/build_app.sh
+      - name: Check the production executable
+        run: |
+          APP=".build/CodexPeek Community.app"
+          codesign --verify --strict --deep "$APP"
+          cmp LICENSE "$APP/Contents/Resources/LICENSE"
+          "$APP/Contents/MacOS/CodexPeek" --self-test

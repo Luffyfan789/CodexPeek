@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="CodexPeek">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#233955"/><stop offset="1" stop-color="#091523"/>
+    </linearGradient>
+    <linearGradient id="ridge" x1="0" y1="1" x2=".55" y2="0">
+      <stop stop-color="#1bbfa3"/><stop offset=".65" stop-color="#6ff7d0"/><stop offset="1" stop-color="#ddfff1"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#7491a8"/><stop offset="1" stop-color="#15273c"/>
+    </linearGradient>
+  </defs>
+  <rect x="86" y="94" width="852" height="852" rx="201" fill="#06111e" opacity=".23"/>
+  <rect x="86" y="86" width="852" height="852" rx="201" fill="url(#tile)" stroke="url(#edge)" stroke-width="6"/>
+  <path d="M246 624a292 292 0 1 1 532 0" fill="none" stroke="#314660" stroke-width="54" stroke-linecap="round"/>
+  <path d="M246 624a292 292 0 0 1 478-324" fill="none" stroke="url(#ridge)" stroke-width="54" stroke-linecap="round"/>
+  <path d="m566 552 58-65q14-21 29 0l141 233q19 30-17 30h-98Z" fill="#3c7792" opacity=".7"/>
+  <path d="M242 746 477 365q19-32 39 0l179 292h-99l-99-158-155 247Z" fill="url(#ridge)"/>
+  <path d="m394 746 103-160 97 160Z" fill="#58dfbc"/>
+  <circle cx="778" cy="381" r="27" fill="#ffb77e"/>
+</svg>
