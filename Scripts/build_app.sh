@@ -2,7 +2,7 @@
 # Build an ad-hoc-signed bundle in this checkout only.
 set -euo pipefail
 cd "${0:A:h:h}"
-APP_NAME="CodexPeek Community.app"
+APP_NAME="QuotaMile.app"
 ARCHS=()
 case "${1:-}" in
   --universal) ARCHS=(--arch arm64 --arch x86_64) ;;

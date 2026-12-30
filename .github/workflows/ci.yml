@@ -44,7 +44,9 @@ jobs:
         run: ./Scripts/build_app.sh
       - name: Check the production executable
         run: |
-          APP=".build/CodexPeek Community.app"
+          APP=".build/QuotaMile.app"
           codesign --verify --strict --deep "$APP"
           cmp LICENSE "$APP/Contents/Resources/LICENSE"
+          test "$(plutil -extract CFBundleDisplayName raw "$APP/Contents/Info.plist")" = QuotaMile
+          test "$(plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist")" = io.github.Luffyfan789.CodexPeek
           "$APP/Contents/MacOS/CodexPeek" --self-test

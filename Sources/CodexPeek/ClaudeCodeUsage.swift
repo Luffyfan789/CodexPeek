@@ -58,23 +58,41 @@ enum ClaudeCodeStatusLine {
     static func capture(_ data: Data, at url: URL = cacheURL, now: Date = Date()) throws -> ClaudeCodeUsageSnapshot? {
         guard let incoming = try incomingWindows(data) else { return nil }
         let previous = try? readCache(url)
-        // An idle Claude Code session re-renders old rate limits, so a capture must not lower a reading within one window.
-        let five = newer(incoming.fiveHour, previous?.fiveHour)
-        let week = newer(incoming.sevenDay, previous?.sevenDay)
-        // Replayed older readings must not make a stale value look newly measured.
-        let accepted = (five != nil && five == incoming.fiveHour) || (week != nil && week == incoming.sevenDay)
-        let stored = Cache(updatedAt: accepted ? now : (previous?.updatedAt ?? now), fiveHour: five, sevenDay: week)
+        // Keep the last dated reset even when that window is omitted. This is
+        // replay protection, not a reading, and does not make an omitted window visible.
+        let fiveReset = [previous?.fiveHourLastReset, previous?.fiveHour?.resetsAt].compactMap { $0 }.max()
+        let weekReset = [previous?.sevenDayLastReset, previous?.sevenDay?.resetsAt].compactMap { $0 }.max()
+        func measured(_ offered: Cache.Window?, _ prior: Cache.Window?, knownReset: Date?) -> (Cache.Window?, Bool) {
+            guard var selected = newer(offered, prior, knownReset: knownReset, now: now) else { return (nil, false) }
+            let accepted = offered == selected && (selected.resetsAt.map { $0 > now } ?? true)
+            // A rejected echo must keep its own observation time, even if the other
+            // window was updated by the same payload.
+            selected.observedAt = accepted ? now : (selected.observedAt ?? previous?.updatedAt)
+            return (selected, accepted)
+        }
+        let (five, fiveAccepted) = measured(incoming.fiveHour, previous?.fiveHour, knownReset: fiveReset)
+        let (week, weekAccepted) = measured(incoming.sevenDay, previous?.sevenDay, knownReset: weekReset)
+        let stored = Cache(updatedAt: fiveAccepted || weekAccepted ? now : (previous?.updatedAt ?? now),
+                           fiveHour: five, sevenDay: week,
+                           fiveHourLastReset: [fiveReset, incoming.fiveHour?.resetsAt].compactMap { $0 }.max(),
+                           sevenDayLastReset: [weekReset, incoming.sevenDay?.resetsAt].compactMap { $0 }.max())
         try writeCache(stored, to: url)
         return snapshot(stored, now: now)
     }
 
     /// Usage only grows within one reset window, so a lower reading is stale; an earlier reset means a window that already rolled over.
-    private static func newer(_ incoming: Cache.Window?, _ previous: Cache.Window?) -> Cache.Window? {
-        // A window the capture omits stays omitted: inheriting it would stamp an old reading as fresh.
-        guard let incoming, let previous else { return incoming }
-        guard let reset = incoming.resetsAt, let known = previous.resetsAt else { return incoming }
+    private static func newer(_ incoming: Cache.Window?, _ previous: Cache.Window?, knownReset: Date?, now: Date) -> Cache.Window? {
+        // An omitted window is unavailable. An expired echo does not replace a
+        // valid reading, and a resetless echo cannot replace an already dated window.
+        guard let incoming else { return nil }
+        if let reset = incoming.resetsAt, reset <= now { return previous }
+        guard let known = knownReset else { return incoming }
+        guard let reset = incoming.resetsAt else { return previous }
         if reset > known.addingTimeInterval(30) { return incoming }
         if reset < known.addingTimeInterval(-30) { return previous }
+        // Once the known window ends, only a later, in-date reset can start it again.
+        if known <= now { return nil }
+        guard let previous else { return incoming }
         return incoming.usedPercent >= previous.usedPercent ? incoming : previous
     }
 
@@ -137,10 +155,13 @@ enum ClaudeCodeStatusLine {
         var updatedAt: Date
         var fiveHour: Window?
         var sevenDay: Window?
+        var fiveHourLastReset: Date? = nil
+        var sevenDayLastReset: Date? = nil
         struct Window: Codable, Equatable {
             var usedPercent: Int
             var windowDurationMins: Int
             var resetsAt: Date?
+            var observedAt: Date? = nil
         }
     }
 
@@ -217,10 +238,13 @@ enum ClaudeCodeStatusLine {
         let cache: Cache
         do { cache = try decoder.decode(Cache.self, from: Data(contentsOf: url)) } catch { throw Failure.rejected }
         _ = try epoch(cache.updatedAt.timeIntervalSince1970)
+        _ = try epoch(cache.fiveHourLastReset?.timeIntervalSince1970)
+        _ = try epoch(cache.sevenDayLastReset?.timeIntervalSince1970)
         for (window, minutes) in [(cache.fiveHour, 300), (cache.sevenDay, 10080)] {
             guard let window else { continue }
             guard (0...100).contains(window.usedPercent), window.windowDurationMins == minutes else { throw Failure.rejected }
             _ = try epoch(window.resetsAt?.timeIntervalSince1970)
+            _ = try epoch(window.observedAt?.timeIntervalSince1970)
         }
         return cache
     }
@@ -245,11 +269,17 @@ enum ClaudeCodeStatusLine {
         let five = live(cache.fiveHour)
         let seven = live(cache.sevenDay)
         guard five != nil || seven != nil else { return nil }
+        // The single summary timestamp is the oldest displayed window's reading.
+        // Legacy caches without per-window observations retain their prior timestamp.
+        let measuredAt = [
+            five == nil ? nil : (cache.fiveHour?.observedAt ?? cache.updatedAt),
+            seven == nil ? nil : (cache.sevenDay?.observedAt ?? cache.updatedAt)
+        ].compactMap { $0 }.min() ?? cache.updatedAt
         return ClaudeCodeUsageSnapshot(
             fiveHour: five,
             sevenDay: seven,
-            updatedAt: cache.updatedAt,
-            isStale: !(0..<staleAfter).contains(now.timeIntervalSince(cache.updatedAt))
+            updatedAt: measuredAt,
+            isStale: !(0..<staleAfter).contains(now.timeIntervalSince(measuredAt))
         )
     }
 

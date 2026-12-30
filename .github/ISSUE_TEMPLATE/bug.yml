@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Please remove account details, sessions, balances, file paths, and tokens.
-        Use [private reporting](https://github.com/Luffyfan789/CodexPeek/security/advisories/new) for security issues.
+        Use [private reporting](https://github.com/Luffyfan789/QuotaMile/security/advisories/new) for security issues.
   - type: input
     id: version
     attributes:

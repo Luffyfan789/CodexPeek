@@ -297,7 +297,7 @@ final class AppController: NSObject, NSPopoverDelegate {
         closePopover()
         let prompt = NSAlert()
         prompt.messageText = "Enable the local Claude status line?"
-        prompt.informativeText = "CodexPeek will install a helper in your Claude configuration folder and update settings.json. It keeps a backup of existing settings and chains your previous status line. Claude Code sends quota readings to the helper during use."
+        prompt.informativeText = "QuotaMile will install a helper in your Claude configuration folder and update settings.json. It keeps a backup of existing settings and chains your previous status line. Claude Code sends quota readings to the helper during use."
         prompt.addButton(withTitle: "Cancel")
         prompt.addButton(withTitle: "Enable")
         guard prompt.runModal() == .alertSecondButtonReturn else { return }
@@ -344,7 +344,7 @@ final class AppController: NSObject, NSPopoverDelegate {
             launchAtLoginStatus = launchAtLoginController.status
         }
         if launchAtLoginStatus == .requiresApproval {
-            // macOS wants the user to switch CodexPeek on in Login Items.
+            // macOS wants the user to switch QuotaMile on in Login Items.
             closePopover()
             SMAppService.openSystemSettingsLoginItems()
         }
@@ -855,6 +855,8 @@ final class AppController: NSObject, NSPopoverDelegate {
                 report = nil
             } else {
                 let scan = Task.detached(priority: .utility) {
+                    // Large log scans release their heap allocations; ask malloc to reclaim idle pages.
+                    defer { malloc_zone_pressure_relief(nil, 0) }
                     try Task.checkCancellation()
                     let report = try tokenUsageSource.usageReport()
                     try Task.checkCancellation()
@@ -909,6 +911,8 @@ final class AppController: NSObject, NSPopoverDelegate {
             }
             do {
                 let scan = Task.detached(priority: .utility) {
+                    // Large log scans release their heap allocations; ask malloc to reclaim idle pages.
+                    defer { malloc_zone_pressure_relief(nil, 0) }
                     try Task.checkCancellation()
                     let report = try source.usageReport()
                     try Task.checkCancellation()
@@ -1004,7 +1008,7 @@ final class AppController: NSObject, NSPopoverDelegate {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "development"
         let os = ProcessInfo.processInfo.operatingSystemVersionString
         return [
-            "CodexPeek Community \(version)",
+            "QuotaMile \(version)",
             "macOS \(os)",
             "Codex enabled: \(codexEnabled)",
             "Codex source: \(snapshot?.source.displayName ?? "unavailable")",
@@ -1118,7 +1122,7 @@ extension AppController {
         statusItem.button?.image = iconRenderer.render(provider: .codex,
             primaryPercent: snapshot?.primary?.usedPercent, secondaryPercent: snapshot?.secondary?.usedPercent,
             refreshState: .idle, isWeeklyExhausted: false)
-        statusItem.button?.setAccessibilityLabel("CodexPeek demo")
+        statusItem.button?.setAccessibilityLabel("QuotaMile demo")
     }
 
     private func startDemo() {
