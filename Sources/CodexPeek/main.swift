@@ -44,7 +44,7 @@ if CommandLine.arguments.contains("--claude-statusline") {
     exit(exitCode)
 } else if CommandLine.arguments.contains("--help") {
     print("""
-    CodexPeek · macOS menu bar
+    QuotaMile · macOS menu bar
     --demo                    Open the menu with synthetic data, no accounts or network
     --demo-appearance MODE    Preview light or dark appearance in --demo only
     --self-test               Run offline regression checks

@@ -2,7 +2,7 @@
 # Exercise the packaged app against temporary accounts in a logged-in macOS session.
 set -euo pipefail
 cd "${0:A:h:h}"
-APP="${1:-$PWD/.build/CodexPeek Community.app}"
+APP="${1:-$PWD/.build/QuotaMile.app}"
 APP="${APP:A}"
 BIN="$APP/Contents/MacOS/CodexPeek"
 [[ -x "$BIN" ]] || { print -u2 'Build the app first with ./Scripts/build_app.sh'; exit 1; }
@@ -10,6 +10,8 @@ codesign --verify --deep --strict "$APP"
 cmp LICENSE "$APP/Contents/Resources/LICENSE"
 [[ -s "$APP/Contents/Resources/AppIcon.icns" ]]
 [[ $(plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist") == io.github.Luffyfan789.CodexPeek ]]
+[[ $(plutil -extract CFBundleDisplayName raw "$APP/Contents/Info.plist") == QuotaMile ]]
+[[ $(plutil -extract CFBundleName raw "$APP/Contents/Info.plist") == QuotaMile ]]
 ROOT=$(mktemp -d)
 CHILD=""
 cleanup() {

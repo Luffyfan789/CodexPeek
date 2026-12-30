@@ -94,7 +94,11 @@ struct SelfTestRunner {
         let lunaCost = try unwrap(TokenPricingCatalog.builtIn.estimateCost(for: "gpt-5.6-luna", usage: usage), "GPT-5.6 Luna pricing missing")
         try expect(lunaCost.total == Decimal(1.4), "GPT-5.6 Luna pricing mismatch")
         try expect(TokenPricingCatalog.builtIn.estimateCacheSavings(for: "gpt-5.6-luna", usage: cachedUsage) == Decimal(0.18), "GPT-5.6 Luna cache savings mismatch")
-        try expect(TokenPricingCatalog.builtIn.estimateCost(for: "gpt-5.3-codex-spark", usage: usage) == nil, "unpriced variants should not inherit base pricing")
+        try expect(TokenPricingCatalog.builtIn.estimateCost(for: "gpt-5.3-codex-spark", usage: usage)?.total == 12, "unlisted GPT variants use the reference estimate")
+        try expect(TokenPricingCatalog.builtIn.displayModelName(for: "gpt-5.3-codex-spark") == "GPT-5.3 Codex Spark", "reference estimate must retain the logged model name")
+        try expect(TokenPricingCatalog.builtIn.estimateCost(for: "gpt-5.3-codex-spark", usage: usage, serviceTier: "ultrafast") == nil, "unknown Ultrafast pricing stays unavailable")
+        try expect(TokenPricingCatalog.builtIn.fastCreditMultiplier(for: "gpt-5.3-codex-spark") == nil, "reference costs must not imply actual credit multipliers")
+        try expect(TokenPricingCatalog.builtIn.estimateCost(for: "unrelated-gpt-test", usage: usage) == nil, "unrecognized model namespaces remain unpriced")
         let astraCost = try unwrap(TokenPricingCatalog.builtIn.estimateCost(for: "gpt-6-astra", usage: usage), "GPT-6 Astra pricing missing")
         try expect(astraCost.total == 60, "GPT-6 Astra pricing mismatch")
         let astraFastCost = try unwrap(TokenPricingCatalog.builtIn.estimateCost(for: "gpt-6-astra", usage: usage, serviceTier: "fast"), "GPT-6 Astra Fast pricing missing")
@@ -103,7 +107,7 @@ struct SelfTestRunner {
         try expect(TokenPricingCatalog.builtIn.displayModelName(for: "gpt-6-astra") == "GPT-6 Astra", "GPT-6 Astra display name mismatch")
         try expect(TokenPricingCatalog.builtIn.fastCreditMultiplier(for: "gpt-6-astra") == 2.5, "GPT-6 Astra Fast credit multiplier mismatch")
         try expect(TokenPricingCatalog.builtIn.estimateCacheSavings(for: "gpt-6-astra", usage: cachedUsage) == 9, "GPT-6 Astra cache savings mismatch")
-        for (model, total) in [("gpt-6.1-sol", Decimal(12)), ("gpt-6-sol", Decimal(12)), ("gpt-6-luna", Decimal(string: "0.6")!), ("gpt-5.6-cyber", Decimal(string: "87.5")!), ("gpt-5.4-nano", Decimal(string: "1.45")!)] {
+        for (model, total) in [("gpt-6.1-sol", Decimal(12)), ("gpt-6-sol", Decimal(12)), ("gpt-6-luna", Decimal(string: "0.6")!), ("gpt-5.6-cyber", Decimal(string: "87.5")!), ("gpt-5.4-nano", Decimal(string: "1.45")!), ("gpt-6.2-cyber", Decimal(240)), ("gpt-6-cyber", Decimal(120)), ("gpt-6-rosalind", Decimal(60)), ("gpt-5.2-pro", Decimal(189)), ("gpt-5.1-codex-mini", Decimal(string: "2.25")!)] {
             try expect(TokenPricingCatalog.builtIn.estimateCost(for: model, usage: usage)?.total == total, "new model pricing mismatch: \(model)")
             try expect(TokenPricingCatalog.builtIn.estimateCost(for: model + "-2026-10-01", usage: usage)?.total == total, "snapshot pricing mismatch: \(model)")
         }
@@ -141,7 +145,7 @@ struct SelfTestRunner {
         try expect(catalog.estimateCost(for: "gpt-6.3-astra", usage: usage, serviceTier: "ultrafast") == nil, "Astra 6.3 has no Ultrafast tier")
 
         var report = TokenUsageReport.empty
-        let models = ["gpt-6.3-astra", "gpt-6.3-astra-2026-12-10", "gpt-6.2-astra", "gpt-6-sol", "gpt-6-luna", "gpt-6.1-terra", "gpt-unpriced"]
+        let models = ["gpt-6.3-astra", "gpt-6.3-astra-2026-12-10", "gpt-6.2-astra", "gpt-6-sol", "gpt-6-luna", "gpt-6.1-terra", "unknown-model"]
         report.history = TokenUsageHistory(buckets: buckets + models.map {
             TokenUsageBucket(startedAt: cutoff, model: $0, serviceTier: $0 == "gpt-6.3-astra" ? "ultrafast" : "fast", usage: usage)
         })
@@ -543,7 +547,9 @@ struct SelfTestRunner {
             ("claude-mythos-5-2", "48", "0.2"),
             ("claude-fable-5-1", "60", "0.25"),
             ("claude-mythos-5-1", "60", "0.25"),
+            ("claude-opus-5-6", "24", "0.2"),
             ("claude-opus-5-5", "24", "0.2"),
+            ("claude-sonnet-5-6", "12", "0.1"),
             ("claude-sonnet-5-5", "12", "0.1"),
             ("claude-fable-5", "60", "1"),
             ("claude-mythos-5", "60", "1"),
@@ -567,8 +573,10 @@ struct SelfTestRunner {
             try expect(catalog.estimateCost(for: model + "-20261003", usage: paired)?.total == Decimal(string: total), "Claude snapshot mismatch: \(model)")
             try expect(catalog.estimateCost(for: model, usage: cachedOnly)?.cachedInput == Decimal(string: read), "Claude cache-read mismatch: \(model)")
         }
-        try expect(catalog.estimateCost(for: "claude-sonnet-4-6-latest", usage: paired) == nil, "aliases should stay unpriced")
-        try expect(catalog.estimateCost(for: "claude-3-5-haiku-20241022", usage: paired) == nil, "legacy ids should stay unpriced")
+        try expect(catalog.estimateCost(for: "claude-sonnet-4-6-latest", usage: paired)?.total == 18, "known latest alias uses its exact base rate")
+        try expect(catalog.estimateCost(for: "claude-3-5-haiku-20241022", usage: paired)?.total == Decimal(string: "4.8"), "legacy dated Haiku ID uses historical price")
+        try expect(catalog.estimateCost(for: "claude-opus-99", usage: paired)?.total == 24, "future Opus uses the reference rate")
+        try expect(catalog.estimateCost(for: "us.anthropic.claude-sonnet-99-v1:0", usage: paired)?.total == 12, "provider-qualified Sonnet fallback")
         try expect(catalog.estimateCost(for: "gpt-5.6-sol", usage: paired, inferenceGeo: "us")?.total == 35, "OpenAI prices should ignore US inference")
         for model in ["claude-fable-5-2", "claude-opus-5-5", "claude-opus-5", "claude-opus-4-8"] {
             let standardCost = try unwrap(catalog.estimateCost(for: model, usage: paired), "Claude price missing: \(model)")
@@ -779,7 +787,8 @@ struct SelfTestRunner {
         try expect(catalog.estimateCost(for: "claude-fable-9", usage: paired, serviceTier: "fast") == nil, "new models leave Fast unpriced")
         try expect(catalog.estimateCost(for: "claude-fable-9", usage: paired, inferenceGeo: "us")?.total == 48, "new models skip the US premium")
         try expect(catalog.displayModelName(for: "claude-opus-4-5-20251101") == "Claude Opus 4.5", "dated feed ids keep built-in rules")
-        try expect(TokenPricingCatalog.builtIn.estimateCost(for: "claude-fable-9", usage: paired) == nil, "built-in table stays untouched")
+        try expect(TokenPricingCatalog.builtIn.estimateCost(for: "claude-fable-9", usage: paired)?.total == 48, "built-in reference stays untouched")
+        try expect(TokenPricingCatalog.builtIn.estimateCost(for: "gpt-7", usage: paired)?.total == 12 && catalog.estimateCost(for: "gpt-7", usage: paired)?.total == 6, "exact feed rate wins over family fallback")
 
         let memo = UnchangedScanMemo()
         var report = TokenUsageReport.empty
@@ -1619,6 +1628,23 @@ struct SelfTestRunner {
 
         let older = try unwrap(ClaudeCodeStatusLine.capture(payload(99, reset, weekly: true), at: cache, now: now), "old session")
         try expect(older.fiveHour?.usedPercent == 2, "an earlier reset must not resurrect an expired window")
+
+        let mixed = try unwrap(ClaudeCodeStatusLine.capture(payload(99, reset, weekly: true), at: cache, now: now.addingTimeInterval(301)), "mixed old and fresh readings")
+        try expect(mixed.fiveHour?.usedPercent == 2 && mixed.sevenDay?.usedPercent == 40 && mixed.isStale && mixed.updatedAt == now, "a newly observed weekly reading must not refresh a rejected stale five-hour echo")
+        let missingReset = Data(#"{"rate_limits":{"five_hour":{"used_percentage":99}}}"#.utf8)
+        let replayWithoutReset = try unwrap(ClaudeCodeStatusLine.capture(missingReset, at: cache, now: now.addingTimeInterval(301)), "resetless replay")
+        try expect(replayWithoutReset.fiveHour?.usedPercent == 2 && replayWithoutReset.updatedAt == now && replayWithoutReset.isStale, "resetless replay must not overwrite a known window")
+        let mainReset = reset + 18_000
+        let expiryNow = Date(timeIntervalSince1970: mainReset + 1)
+        let expired = try ClaudeCodeStatusLine.capture(payload(99, reset, weekly: false), at: cache, now: expiryNow)
+        try expect(expired == nil, "expired echo cannot resurrect a quota")
+        let weekOnly = Data(#"{"rate_limits":{"seven_day":{"used_percentage":41,"resets_at":\#(weeklyReset)}}}"#.utf8)
+        let omitted = try unwrap(ClaudeCodeStatusLine.capture(weekOnly, at: cache, now: expiryNow), "omitted five-hour window")
+        try expect(omitted.fiveHour == nil && omitted.sevenDay?.usedPercent == 41, "omission must not display the prior reading")
+        let resetlessAfterExpiry = try ClaudeCodeStatusLine.capture(missingReset, at: cache, now: expiryNow)
+        try expect(resetlessAfterExpiry == nil, "resetless echo cannot resurrect an expired quota")
+        let fresh = try unwrap(ClaudeCodeStatusLine.capture(payload(0, mainReset + 18_000, weekly: false), at: cache, now: expiryNow), "fresh reset")
+        try expect(fresh.fiveHour?.usedPercent == 0 && !fresh.isStale, "known later reset accepts fresh zero")
 
         // Raw endpoint-like data has no documented rate_limits object and must not overwrite local data.
         let oldData = try Data(contentsOf: cache)

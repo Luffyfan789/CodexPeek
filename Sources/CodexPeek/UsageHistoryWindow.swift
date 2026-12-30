@@ -18,7 +18,7 @@ final class UsageHistoryWindowController: NSWindowController, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
-        window.title = "CodexPeek Usage History"
+        window.title = "QuotaMile Usage History"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.isMovableByWindowBackground = true
@@ -1447,7 +1447,7 @@ private struct Footer: View {
     }
 
     private var note: String {
-        var note = "Estimates use API list prices."
+        var note = "Estimates use API list or model-family reference prices."
         if summary.hasUnpriced { note += " Costs exclude unpriced usage. ≥ marks partial estimates." }
         if summary.hasLegacyStats { note += " All-time menu totals include older stats." }
         return note

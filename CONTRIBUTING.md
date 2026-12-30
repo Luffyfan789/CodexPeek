@@ -18,7 +18,7 @@ To run just the refresh tests, use `./Scripts/check_refresh_cadence.sh`. To rege
 
 ```sh
 folder=$(mktemp -d)
-open -n -W ".build/CodexPeek Community.app" --args --demo --capture-demo "$folder"
+open -n -W ".build/QuotaMile.app" --args --demo --capture-demo "$folder"
 open "$folder"
 ```
 
@@ -30,7 +30,7 @@ Explain what changed and how you verified it. Include the affected provider, mac
 
 ## Local release checklist
 
-- Keep `AppResources/Info.plist`, the CLI client version and the README checksum example aligned.
+- Keep `AppResources/Info.plist` and the CLI client version aligned; README download and checksum links must name the latest actually published artifacts. The executable and app-support names remain legacy-compatible.
 - Run the checks above and verify the new UI in both light and dark appearances where possible.
 - Run `./Scripts/build_release.sh` to build Apple silicon and Intel slices. The script verifies both slices, tests the executable, checks for local paths and creates a ZIP with a separate SHA-256 file under `dist/`.
 - Unpack the ZIP in a fresh folder. Verify the signature, bundled license, executable, demo, and mock CLI again. Do not include debug symbols or logs.

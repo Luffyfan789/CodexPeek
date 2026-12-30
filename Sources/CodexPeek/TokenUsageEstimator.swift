@@ -370,6 +370,10 @@ struct TokenPricingCatalog: Sendable, Equatable {
     private static let ultrafastPromoEnd = Formatters.parseISO8601("2027-03-01T00:00:00-08:00")!
 
     static let builtIn = TokenPricingCatalog(prices: [
+        "gpt-6.2-cyber": Price(inputPerMillion: 40, cachedInputPerMillion: 2, outputPerMillion: 200, displayName: "GPT-6.2 Cyber", longContext: true, fastModeUnpriced: true),
+        "gpt-6-cyber": Price(inputPerMillion: 20, cachedInputPerMillion: 2, outputPerMillion: 100, displayName: "GPT-6 Cyber", longContext: true, fastModeUnpriced: true),
+        "gpt-6-rosalind": Price(inputPerMillion: 10, cachedInputPerMillion: 1, outputPerMillion: 50, displayName: "GPT-6 Rosalind", longContext: true, fastModeUnpriced: true),
+        "gpt-5.6": Price(inputPerMillion: 5, cachedInputPerMillion: 0.5, outputPerMillion: 30, displayName: "GPT-5.6", priorityMultiplier: 2, longContext: true),
         "gpt-6.3-astra": Price(inputPerMillion: 8, cachedInputPerMillion: 0.4, outputPerMillion: 40, displayName: "GPT-6.3 Astra", priorityMultiplier: 2, fastCreditMultiplier: 2, longContext: true),
         "gpt-6.2-astra": Price(inputPerMillion: 8, cachedInputPerMillion: 0.4, outputPerMillion: 40, displayName: "GPT-6.2 Astra", priorityMultiplier: 2, fastCreditMultiplier: 2, longContext: true, ultrafastMultiplier: 6, halfPriceUltrafastUntil: ultrafastPromoEnd),
         "gpt-6.2-sol": Price(inputPerMillion: 2, cachedInputPerMillion: 0.1, outputPerMillion: 10, displayName: "GPT-6.2 Sol", priorityMultiplier: 2, fastCreditMultiplier: 2, longContext: true, ultrafastMultiplier: 6, halfPriceUltrafastUntil: ultrafastPromoEnd),
@@ -385,6 +389,7 @@ struct TokenPricingCatalog: Sendable, Equatable {
         "gpt-daybreak-blue-latest": Price(inputPerMillion: 5, cachedInputPerMillion: 0.5, outputPerMillion: 30, displayName: "Daybreak Blue", priorityMultiplier: 2, fastCreditMultiplier: 2.5, longContext: true),
         "gpt-daybreak-red-latest": Price(inputPerMillion: 12.5, cachedInputPerMillion: 1.25, outputPerMillion: 75, displayName: "Daybreak Red"),
         "gpt-5.5": Price(inputPerMillion: 5, cachedInputPerMillion: 0.5, outputPerMillion: 30, displayName: "GPT-5.5", priorityMultiplier: 2.5, fastCreditMultiplier: 2.5, longContext: true),
+        "gpt-5.5-cyber-preview": Price(inputPerMillion: 12.5, cachedInputPerMillion: 1.25, outputPerMillion: 75, displayName: "GPT-5.5 Cyber Preview", fastModeUnpriced: true),
         "gpt-5.5-pro": Price(inputPerMillion: 30, cachedInputPerMillion: 30, outputPerMillion: 180, displayName: "GPT-5.5 Pro", longContext: true),
         "gpt-5.4": Price(inputPerMillion: 2.5, cachedInputPerMillion: 0.25, outputPerMillion: 15, displayName: "GPT-5.4", priorityMultiplier: 2, fastCreditMultiplier: 2, longContext: true),
         "gpt-5.4-pro": Price(inputPerMillion: 30, cachedInputPerMillion: 30, outputPerMillion: 180, displayName: "GPT-5.4 Pro", longContext: true),
@@ -392,12 +397,19 @@ struct TokenPricingCatalog: Sendable, Equatable {
         "gpt-5.4-nano": Price(inputPerMillion: 0.2, cachedInputPerMillion: 0.02, outputPerMillion: 1.25, displayName: "GPT-5.4 Nano", fastModeUnpriced: true),
         "gpt-5.3-codex": Price(inputPerMillion: 1.75, cachedInputPerMillion: 0.175, outputPerMillion: 14, displayName: "GPT-5.3 Codex", priorityMultiplier: 2),
         "gpt-5.2": Price(inputPerMillion: 1.75, cachedInputPerMillion: 0.175, outputPerMillion: 14, displayName: "GPT-5.2", priorityMultiplier: 2),
+        "gpt-5.2-pro": Price(inputPerMillion: 21, cachedInputPerMillion: 21, outputPerMillion: 168, displayName: "GPT-5.2 Pro", fastModeUnpriced: true),
+        "gpt-5.1": Price(inputPerMillion: 1.25, cachedInputPerMillion: 0.125, outputPerMillion: 10, displayName: "GPT-5.1", priorityMultiplier: 2),
+        "gpt-5.1-codex": Price(inputPerMillion: 1.25, cachedInputPerMillion: 0.125, outputPerMillion: 10, displayName: "GPT-5.1 Codex", fastModeUnpriced: true),
+        "gpt-5.1-codex-max": Price(inputPerMillion: 1.25, cachedInputPerMillion: 0.125, outputPerMillion: 10, displayName: "GPT-5.1 Codex Max", fastModeUnpriced: true),
+        "gpt-5.1-codex-mini": Price(inputPerMillion: 0.25, cachedInputPerMillion: 0.025, outputPerMillion: 2, displayName: "GPT-5.1 Codex Mini", fastModeUnpriced: true),
         "gpt-5.2-codex": Price(inputPerMillion: 1.75, cachedInputPerMillion: 0.175, outputPerMillion: 14, displayName: "GPT-5.2 Codex"),
         "claude-fable-5-2": claudePrice("Claude Fable 5.2", "8", "40", "0.2", fast: true),
         "claude-mythos-5-2": claudePrice("Claude Mythos 5.2", "8", "40", "0.2", fast: true),
         "claude-fable-5-1": claudePrice("Claude Fable 5.1", "10", "50", "0.25"),
         "claude-mythos-5-1": claudePrice("Claude Mythos 5.1", "10", "50", "0.25"),
+        "claude-opus-5-6": claudePrice("Claude Opus 5.6", "4", "20", "0.2", fast: true),
         "claude-opus-5-5": claudePrice("Claude Opus 5.5", "4", "20", "0.2", fast: true),
+        "claude-sonnet-5-6": claudePrice("Claude Sonnet 5.6", "2", "10", "0.1"),
         "claude-sonnet-5-5": claudePrice("Claude Sonnet 5.5", "2", "10", "0.1"),
         "claude-haiku-5-5": claudePrice("Claude Haiku 5.5", "0.1", "0.5", "0.01", longContextAt: 100_000, longScale: 5),
         "claude-fable-5": claudePrice("Claude Fable 5", "10", "50", "1"),
@@ -414,10 +426,11 @@ struct TokenPricingCatalog: Sendable, Equatable {
         "claude-sonnet-4-5": claudePrice("Claude Sonnet 4.5", "3", "15", "0.3", us: false, longContextAt: 200_000),
         "claude-sonnet-4": claudePrice("Claude Sonnet 4", "3", "15", "0.3", us: false, longContextAt: 200_000),
         "claude-haiku-4-5": claudePrice("Claude Haiku 4.5", "1", "5", "0.1", us: false),
+        "claude-3-5-haiku": claudePrice("Claude Haiku 3.5", "0.8", "4", "0.08", us: false),
         "claude-haiku-3-5": claudePrice("Claude Haiku 3.5", "0.8", "4", "0.08", us: false),
         "gemini-4-neon": Price(inputPerMillion: 3, cachedInputPerMillion: Decimal(string: "0.15")!, outputPerMillion: 15, displayName: "Gemini 4 Neon"),
-        "gemini-4-carbon": Price(inputPerMillion: 2, cachedInputPerMillion: Decimal(string: "0.1")!, outputPerMillion: 10, displayName: "Gemini 4 Carbon"),
-        "gemini-4-argon": Price(inputPerMillion: 2, cachedInputPerMillion: Decimal(string: "0.1")!, outputPerMillion: 10, displayName: "Gemini 4 Argon"),
+        "gemini-4-carbon": Price(inputPerMillion: 4, cachedInputPerMillion: Decimal(string: "0.2")!, outputPerMillion: 20, displayName: "Gemini 4 Carbon"),
+        "gemini-4-argon": Price(inputPerMillion: 4, cachedInputPerMillion: Decimal(string: "0.2")!, outputPerMillion: 20, displayName: "Gemini 4 Argon"),
         "gemini-4-hydrogen": Price(inputPerMillion: Decimal(string: "1.5")!, cachedInputPerMillion: Decimal(string: "0.075")!, outputPerMillion: Decimal(string: "7.5")!, displayName: "Gemini 4 Hydrogen"),
         "gemini-3.8-flash": Price(inputPerMillion: Decimal(string: "0.75")!, cachedInputPerMillion: Decimal(string: "0.075")!, outputPerMillion: Decimal(string: "3.75")!, displayName: "Gemini 3.8 Flash"),
         "gemini-3.7-flash": Price(inputPerMillion: Decimal(string: "0.75")!, cachedInputPerMillion: Decimal(string: "0.075")!, outputPerMillion: Decimal(string: "3.75")!, displayName: "Gemini 3.7 Flash"),
@@ -458,10 +471,35 @@ struct TokenPricingCatalog: Sendable, Equatable {
         )
     }
 
+    /// Reference rates adapted from FuelPeek v1.1.3. These are estimates, not a claim
+    /// that an unlisted model actually has the same API price or credit consumption.
+    private static let familyDefaults: [(words: Set<Substring>, id: String)] = [
+        (["claude", "opus"], "claude-opus-5-6"),
+        (["claude", "sonnet"], "claude-sonnet-5-6"),
+        (["claude", "haiku"], "claude-haiku-5-5"),
+        (["claude", "fable"], "claude-fable-5-2"),
+        (["claude", "mythos"], "claude-mythos-5-2"),
+        (["gemini", "flash", "lite"], "gemini-3.5-flash-lite"),
+        (["gemini", "flash"], "gemini-3.8-flash"),
+        (["gemini", "pro"], "gemini-3.1-pro-preview"),
+        (["gemini"], "gemini-4-neon"),
+        (["gpt", "astra"], "gpt-6.3-astra"),
+        (["gpt", "terra"], "gpt-6.1-terra"),
+        (["gpt", "luna"], "gpt-6-luna"),
+        (["gpt", "cyber"], "gpt-6.2-cyber"),
+        (["gpt", "rosalind"], "gpt-6-rosalind"),
+        (["gpt", "oss"], "gpt-6-luna"),
+        (["gpt", "pro"], "gpt-5.5-pro"),
+        (["gpt", "mini"], "gpt-5.4-mini"),
+        (["gpt", "nano"], "gpt-5.4-nano"),
+        (["gpt"], "gpt-6.2-sol"),
+        (["codex"], "gpt-6.2-sol")
+    ]
+
     private let prices: [String: Price]
 
     /// Feed rates correct known models within 5x of the built-in price, guarding against a bad upstream edit.
-    /// New models get base rates only; Fast mode stays unpriced and US residency uncharged until the built-in table learns them.
+    /// New feed models get exact listed base rates only; Fast mode and residency remain unpriced until known.
     func overlaid(_ feed: [String: PriceFeed.Rates]) -> TokenPricingCatalog {
         var merged = prices
         for (id, rates) in feed.sorted(by: { $0.key < $1.key }) { // a base id sorts before its dated snapshots
@@ -598,11 +636,11 @@ struct TokenPricingCatalog: Sendable, Equatable {
     }
 
     func displayModelName(for model: String) -> String {
-        price(for: model)?.displayName ?? Self.humanDisplayName(for: model)
+        exactPrice(for: model)?.displayName ?? Self.humanDisplayName(for: model)
     }
 
     func fastCreditMultiplier(for model: String) -> Decimal? {
-        price(for: model)?.fastCreditMultiplier
+        exactPrice(for: model)?.fastCreditMultiplier
     }
 
     static func isFastTier(_ serviceTier: String?) -> Bool {
@@ -655,15 +693,36 @@ struct TokenPricingCatalog: Sendable, Equatable {
 
     private static func baseID(of model: String, in prices: [String: Price]) -> String {
         if prices[model] != nil { return model }
-        let id = canonicalModelID(model)
+        let id = Self.canonicalModelID(model)
         if prices[id] != nil { return id }
+        if id.hasSuffix("-latest") {
+            let base = String(id.dropLast("-latest".count))
+            if prices[base] != nil { return base }
+        }
         guard let date = id.firstMatch(of: datedSuffix) else { return model }
         let base = String(id[..<date.range.lowerBound])
         return prices[base] == nil ? model : base
     }
 
-    private func price(for model: String) -> Price? {
+    private func exactPrice(for model: String) -> Price? {
         prices[model] ?? prices[modelID(for: model)]
+    }
+
+    private func price(for model: String) -> Price? {
+        if let exact = exactPrice(for: model) { return exact }
+        // Match recognizable model families only; do not infer prices from arbitrary
+        // strings, vendor identifiers or an unrecognized billing tier.
+        let id = Self.canonicalModelID(model)
+        let words = Set(id.split { !$0.isLetter })
+        guard id.hasPrefix("gpt-") || id.hasPrefix("codex-") ||
+              id.hasPrefix("claude-") || id.hasPrefix("gemini-") ||
+              (id.hasPrefix("us.anthropic.claude-") || id.hasPrefix("anthropic.claude-")) else { return nil }
+        guard let reference = Self.familyDefaults.first(where: { $0.words.isSubset(of: words) }),
+              var price = prices[reference.id] else { return nil }
+        price.fastCreditMultiplier = nil
+        price.ultrafastMultiplier = nil
+        price.halfPriceUltrafastUntil = nil
+        return price
     }
 }
 

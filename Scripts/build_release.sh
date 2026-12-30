@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "${0:A:h:h}"
 ./Scripts/build_app.sh --universal
-APP=".build/CodexPeek Community.app"
+APP=".build/QuotaMile.app"
 BIN="$APP/Contents/MacOS/CodexPeek"
 for arch in arm64 x86_64; do
   lipo "$BIN" -verify_arch "$arch"
@@ -14,7 +14,7 @@ if LC_ALL=C grep -aEq '/Users/[^ /]+/|/private/var/folders/' "$BIN"; then
   exit 1
 fi
 VERSION=$(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist")
-ARCHIVE="CodexPeek-$VERSION-universal.zip"
+ARCHIVE="QuotaMile-$VERSION-universal.zip"
 mkdir -p dist
 ditto -c -k --norsrc --noextattr --keepParent "$APP" "dist/$ARCHIVE"
 cd dist
